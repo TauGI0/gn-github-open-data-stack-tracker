@@ -1,6 +1,9 @@
 # Data files
 data/
 
+# Local agent context
+.context/
+
 # Environment variables — never push your API token
 .env
 
