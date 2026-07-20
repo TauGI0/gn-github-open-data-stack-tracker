@@ -1,6 +1,9 @@
 # Data files
 data/
 
+# Temporary files
+.temp/
+
 # Local agent context
 .context/
 
