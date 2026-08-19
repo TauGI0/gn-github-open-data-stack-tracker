@@ -1,5 +1,8 @@
-# This file contains a mapping of tool repo IDs to their corresponding pre-determined categories.
-# Each tool ID is associated with a specific category that describes its primary function or purpose in the data ecosystem.
+"""
+This file contains a mapping of tool repo IDs to their corresponding pre-determined categories.
+Each tool ID is associated with a specific category that describes its primary function or purpose in the data ecosystem.
+"""
+
 tool_category_mapping = {
    30203935: "bi_visualization",       # Metabase
    39464018: "bi_visualization",       # Apache Superset
