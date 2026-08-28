@@ -1,0 +1,59 @@
+import requests
+from tool_category_assignment import tool_category_mapping
+import dotenv
+import os
+import datetime as dt
+
+
+dotenv.load_dotenv()
+
+timestamp = dt.datetime.now(dt.timezone.utc)
+extracted_at = timestamp.isoformat()
+
+
+
+GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
+
+headers = {
+    "Authorization": f"Bearer {GITHUB_TOKEN}",
+    "Accept": "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28"
+}
+
+def extract_repo_metadata():
+    repo_metadata = []
+    for key in tool_category_mapping:
+        repo_api_url = f"https://api.github.com/repositories/{key}"
+        response = requests.get(repo_api_url, headers=headers)
+        data = response.json()
+        
+        if response.status_code == 200:
+            id = data.get("id")
+            name = data.get("name")
+            owner_login = data.get("owner", {}).get("login")
+            category = tool_category_mapping[key]
+            created_at = data.get("created_at")
+            pushed_at = data.get("pushed_at")
+            updated_at = data.get("updated_at")
+            stargazers_count = data.get("stargazers_count")
+            forks_count = data.get("forks_count")
+            subscribers_count = data.get("subscribers_count")
+
+            repo_metadata.append({
+                "id": id,
+                "name": name,
+                "owner_login": owner_login,
+                "category": category,
+                "extracted_at": extracted_at,
+                "created_at": created_at,
+                "pushed_at": pushed_at,
+                "updated_at": updated_at,
+                "stargazers_count": stargazers_count,
+                "forks_count": forks_count,
+                "subscribers_count": subscribers_count
+            })
+            
+        else:
+            print(f"Extraction Failed for Tool ID: {key}, Status Code: {response.status_code}, Message: {data.get('message')}")
+    
+    return repo_metadata
