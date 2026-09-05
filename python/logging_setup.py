@@ -19,7 +19,7 @@ def get_logger(timestamp, label):
     log = log_dir / f"{label}_{stamp}.log"
 
     # Get INFO and above level logs from source script
-    logger = logging.getLogger(label)
+    logger = logging.getLogger(label.upper())
     logger.setLevel(logging.INFO)
 
     # Add format and specify output location for logs
