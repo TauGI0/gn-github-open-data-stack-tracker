@@ -1,4 +1,3 @@
-from logging_setup import get_logger
 from tool_category_assignment import tool_category_mapping
 import requests
 import dotenv
@@ -8,10 +7,6 @@ import datetime as dt
 dotenv.load_dotenv()
 
 label = "extraction"
-timestamp = dt.datetime.now(dt.timezone.utc)
-extracted_at = timestamp.isoformat()
-
-logger = get_logger(timestamp, label)
 
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
 
@@ -21,9 +16,10 @@ headers = {
     "X-GitHub-Api-Version": "2022-11-28"
 }
 
-def extract_repo_metadata():
+def extract_repo_metadata(timestamp, logger):
 
-    logger.info("Initiating Extraction...")
+    extracted_at = timestamp.isoformat()
+    logger.info("Initiating metadata extraction...")
 
     repo_metadata = []
     for key in tool_category_mapping:
@@ -58,10 +54,10 @@ def extract_repo_metadata():
             })
             
         else:
-            logger.warning(f"Extraction Failed for Tool ID: {key}, Status Code: {response.status_code}, Message: {data.get('message')}")
+            logger.warning(f"Extraction failed for tool ID: {key}, Status Code: {response.status_code}, Message: {data.get('message')}")
+        
+    logger.info("Extraction done.")
 
     return repo_metadata
+    
 
-results = extract_repo_metadata()
-logger.info(f"Extracted metadata for {len(results)} tools.")
-logger.info(f"Extraction done.")
