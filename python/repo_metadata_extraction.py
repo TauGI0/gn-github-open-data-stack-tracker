@@ -28,7 +28,7 @@ def extract_repo_metadata(timestamp, logger):
         data = response.json()
         
         if response.status_code == 200:
-            id = data.get("id")
+            repo_id = data.get("id")
             name = data.get("name")
             owner_login = data.get("owner", {}).get("login")
             category = tool_category_mapping[key]
@@ -40,7 +40,7 @@ def extract_repo_metadata(timestamp, logger):
             subscribers_count = data.get("subscribers_count")
 
             repo_metadata.append({
-                "id": id,
+                "id": repo_id,
                 "name": name,
                 "owner_login": owner_login,
                 "category": category,
