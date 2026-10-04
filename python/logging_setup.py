@@ -1,10 +1,18 @@
 import logging
 from pathlib import Path
 
-# Logger function
 def get_logger(timestamp, label):
+    """
+    Create a logger that writes to logs/<label>_<timestamp>.log.
 
-    # Convert datetime timestamp in to a string format
+    Args:
+        timestamp: Run start time (UTC datetime) used in the log file name.
+        label: Short script name used for the file name and the logger name.
+
+    Returns:
+        A configured logger object.
+    """
+    # Convert datetime timestamp into a string format
     stamp = timestamp.strftime("%Y%m%d_%H%M%S")
 
     # Navigate to root dir to always generate logs in the same location

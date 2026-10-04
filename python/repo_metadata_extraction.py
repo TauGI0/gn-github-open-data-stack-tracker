@@ -2,11 +2,8 @@ from tool_category_assignment import tool_category_mapping
 import requests
 import dotenv
 import os
-import datetime as dt
 
 dotenv.load_dotenv()
-
-label = "extraction"
 
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
 
@@ -17,12 +14,22 @@ headers = {
 }
 
 def extract_repo_metadata(timestamp, logger):
+    """
+    Fetch metadata for every tool in tool_category_mapping from the GitHub API.
 
+    Args:
+        timestamp: Run start time (UTC datetime), shared by all rows as extracted_at.
+        logger: Logger object used to record progress and failed requests.
+
+    Returns:
+        A list of dicts, one per repo that returned a 200 response.
+    """
     extracted_at = timestamp.isoformat()
-    logger.info("Initiating metadata extraction...")
+    logger.info("Initiating metadata extraction.")
 
     repo_metadata = []
     for key in tool_category_mapping:
+        # Use repo ID to avoid breaking due to rename
         repo_api_url = f"https://api.github.com/repositories/{key}"
         response = requests.get(repo_api_url, headers=headers)
         data = response.json()
@@ -44,6 +51,8 @@ def extract_repo_metadata(timestamp, logger):
                 "name": name,
                 "owner_login": owner_login,
                 "category": category,
+                # All extracted repos in a run share a single timestamp.
+                # Will act as part of fact table composite key and for filtering.
                 "extracted_at": extracted_at,
                 "created_at": created_at,
                 "pushed_at": pushed_at,
@@ -54,6 +63,7 @@ def extract_repo_metadata(timestamp, logger):
             })
             
         else:
+            # A failed repo extraction gets a warning, and the run continues.
             logger.warning(f"Extraction failed for tool ID: {key}, Status Code: {response.status_code}, Message: {data.get('message')}")
         
     logger.info("Extraction done.")

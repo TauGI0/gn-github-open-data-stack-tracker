@@ -7,17 +7,24 @@ import datetime as dt
 label = "pipeline"
 
 def main():
+    """
+    Run the full pipeline: extract, load dim rows, then load fact rows.
+
+    Dim rows load first because fact rows reference them. Any error is logged and re-raised.
+    """
     timestamp = dt.datetime.now(dt.timezone.utc)
     logger = get_logger(timestamp, label)
 
     try:
-        logger.info("Initiating pipeline...")
+        logger.info("Initiating pipeline.")
         repo_info = extract_repo_metadata(timestamp, logger)
+        # Dim must come before fact, because repo_id points at the dim ID
         insert_dim_rows(repo_info, logger)
         insert_fact_rows(repo_info, logger)
         logger.info("Pipeline ran successfully.")
     except Exception:
         logger.exception("Pipeline failed.")
+        # Re-throws so a scheduler sees the run as failed
         raise
 
 if __name__ == "__main__":
