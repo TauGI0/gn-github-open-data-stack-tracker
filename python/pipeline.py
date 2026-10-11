@@ -21,12 +21,18 @@ def main():
         extracted_count = len(repo_metadata)
         failure_count = len(failed_ids)
         # Dim must come before fact, because repo_id points at the dim ID
-        insert_dim_rows(repo_metadata, logger)
-        insert_fact_rows(repo_metadata, logger)
+        if repo_metadata:
+            insert_dim_rows(repo_metadata, logger)
+            insert_fact_rows(repo_metadata, logger)
+        else:
+            logger.warning("No rows extracted, skipping dim and fact load.")
 
         if failed_ids:
             logger.error("Repository metadata extraction incomplete.")
             raise RuntimeError(f"Extraction incomplete: {failure_count} of {extracted_count + failure_count} repos failed, IDs: {failed_ids}")
+        elif not repo_metadata:
+            logger.error("No data extracted.")
+            raise RuntimeError("No repo failed, but no rows came back either. The tool_category_mapping is empty or not loaded.")
         else:
             logger.info("Pipeline ran successfully.")
     except Exception:
