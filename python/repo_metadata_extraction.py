@@ -22,12 +22,15 @@ def extract_repo_metadata(timestamp, logger):
         logger: Logger object used to record progress and failed requests.
 
     Returns:
-        A list of dicts, one per repo that returned a 200 response.
+        A tuple of (repo_metadata, failed_ids).
+        repo_metadata: list of dicts, one per repo that returned a 200 response.
+        failed_ids: list of IDs, for repos that returned a non-200 response.
     """
     extracted_at = timestamp.isoformat()
     logger.info("Initiating metadata extraction.")
 
     repo_metadata = []
+    failed_ids = []
     for key in tool_category_mapping:
         # Use repo ID to avoid breaking due to rename
         repo_api_url = f"https://api.github.com/repositories/{key}"
@@ -64,10 +67,11 @@ def extract_repo_metadata(timestamp, logger):
             
         else:
             # A failed repo extraction gets a warning, and the run continues.
+            failed_ids.append(key)
             logger.warning(f"Extraction failed for tool ID: {key}, Status Code: {response.status_code}, Message: {data.get('message')}")
         
     logger.info("Extraction done.")
 
-    return repo_metadata
+    return repo_metadata, failed_ids
     
 

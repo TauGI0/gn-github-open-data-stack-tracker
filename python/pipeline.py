@@ -17,10 +17,10 @@ def main():
 
     try:
         logger.info("Initiating pipeline.")
-        repo_info = extract_repo_metadata(timestamp, logger)
+        repo_metadata, failed_ids = extract_repo_metadata(timestamp, logger)
         # Dim must come before fact, because repo_id points at the dim ID
-        insert_dim_rows(repo_info, logger)
-        insert_fact_rows(repo_info, logger)
+        insert_dim_rows(repo_metadata, logger)
+        insert_fact_rows(repo_metadata, logger)
         logger.info("Pipeline ran successfully.")
     except Exception:
         logger.exception("Pipeline failed.")
