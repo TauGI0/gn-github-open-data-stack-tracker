@@ -13,6 +13,10 @@ headers = {
     "X-GitHub-Api-Version": "2022-11-28"
 }
 
+# Each request takes under 1 second on average.
+# A 10 s limit leaves room for slowness without letting a hang run for long.
+REQUEST_TIMEOUT_SECONDS = 10
+
 def extract_repo_metadata(timestamp, logger):
     """
     Fetch metadata for every tool in tool_category_mapping from the GitHub API.
@@ -34,7 +38,7 @@ def extract_repo_metadata(timestamp, logger):
     for key in tool_category_mapping:
         # Use repo ID to avoid breaking due to rename
         repo_api_url = f"https://api.github.com/repositories/{key}"
-        response = requests.get(repo_api_url, headers=headers)
+        response = requests.get(repo_api_url, headers=headers, timeout=REQUEST_TIMEOUT_SECONDS)
 
         if response.status_code == 200:
             data = response.json()
