@@ -38,7 +38,14 @@ def extract_repo_metadata(timestamp, logger):
     for key in tool_category_mapping:
         # Use repo ID to avoid breaking due to rename
         repo_api_url = f"https://api.github.com/repositories/{key}"
-        response = requests.get(repo_api_url, headers=headers, timeout=REQUEST_TIMEOUT_SECONDS)
+        try:
+            response = requests.get(repo_api_url, headers=headers, timeout=REQUEST_TIMEOUT_SECONDS)
+        except requests.exceptions.RequestException as e:
+            # Catch failed extraction due to network issues.
+            failed_ids.append(key)
+            logger.warning(f"Extraction failed for tool ID: {key}, Error: {e}")
+            # No response exists, so skip the status check below.
+            continue
 
         if response.status_code == 200:
             data = response.json()
