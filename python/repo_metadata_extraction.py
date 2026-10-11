@@ -35,9 +35,9 @@ def extract_repo_metadata(timestamp, logger):
         # Use repo ID to avoid breaking due to rename
         repo_api_url = f"https://api.github.com/repositories/{key}"
         response = requests.get(repo_api_url, headers=headers)
-        data = response.json()
-        
+
         if response.status_code == 200:
+            data = response.json()
             repo_id = data.get("id")
             name = data.get("name")
             owner_login = data.get("owner", {}).get("login")
@@ -64,14 +64,13 @@ def extract_repo_metadata(timestamp, logger):
                 "forks_count": forks_count,
                 "subscribers_count": subscribers_count
             })
-            
+
         else:
             # A failed repo extraction gets a warning, and the run continues.
             failed_ids.append(key)
-            logger.warning(f"Extraction failed for tool ID: {key}, Status Code: {response.status_code}, Message: {data.get('message')}")
-        
+            logger.warning(f"Extraction failed for tool ID: {key}, Status Code: {response.status_code}")
+
     logger.info("Extraction done.")
 
     return repo_metadata, failed_ids
-    
 
