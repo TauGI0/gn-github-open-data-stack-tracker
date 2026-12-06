@@ -2,6 +2,7 @@ from tool_category_assignment import tool_category_mapping
 import requests
 import dotenv
 import os
+import time
 
 dotenv.load_dotenv()
 
@@ -14,8 +15,46 @@ headers = {
 }
 
 # Each request takes under 1 second on average.
-# A 10 s limit leaves room for slowness without letting a hang run for long.
-REQUEST_TIMEOUT_SECONDS = 10
+REQUEST_TIMEOUT_SECONDS = 10  # A 10 s limit leaves room for slowness without letting a hang run for long.
+MAX_RETRY_ATTEMPTS = 3  # For retryable errors, max attempt is 3 to allow room for intermittent failures.
+BASE_WAIT = 2  # Start with 2 s wait after first attempt failure.
+# 403 and 429 are excluded because the current traffic volume is unlikely to cause rate limits.
+# Handling them also adds unnecessary development overhead.
+SERVER_RETRYABLE_STATUS = [500, 502, 503, 504]  # Status codes that are allowed to retry.
+
+
+def fetch_with_retry(repo_id, repo_api_url, logger):
+    """
+    Fetch a repository URL, retrying on transient failures.
+
+    Args:
+        repo_id: Tracked repository ID to be extracted.
+        repo_api_url: Concatenated URL for the repository where the request will be sent.
+        logger: Logger object used to record progress and failed requests.
+
+    Returns:
+        response: Response object, on success or on a non-retryable status such as 404.
+        None: After exhausting max attempts.
+    """
+    for attempt in range(1, MAX_RETRY_ATTEMPTS + 1):
+        try:
+            response = requests.get(repo_api_url, headers=headers, timeout=REQUEST_TIMEOUT_SECONDS)
+        except requests.exceptions.RequestException as e:
+            reason = e
+        else:
+            if response.status_code not in SERVER_RETRYABLE_STATUS:
+                return response
+            reason = response.reason
+
+        logger.warning(f"Extraction failed for tool ID: {repo_id}, Error: {reason}, Attempt No: {attempt}")
+        if attempt != MAX_RETRY_ATTEMPTS:
+            # Exponential backoff: BASE_WAIT * 2^(attempt - 1).
+            # Attempt 1 waits 2 s, attempt 2 waits 4 s.
+            delay = BASE_WAIT * (2**(attempt-1))
+            logger.info(f"Retrying in {delay:.2f} seconds...")
+            time.sleep(delay)
+    return None
+
 
 def extract_repo_metadata(timestamp, logger):
     """
