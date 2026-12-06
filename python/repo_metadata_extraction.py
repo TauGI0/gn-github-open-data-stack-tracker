@@ -6,7 +6,7 @@ import time
 
 dotenv.load_dotenv()
 
-GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
+GH_API_TOKEN = os.getenv("GH_API_TOKEN")
 
 headers = {
     "Authorization": f"Bearer {GITHUB_TOKEN}",

@@ -71,7 +71,7 @@ Run `sql/ddl_schema.sql` once in the Supabase SQL editor to create both tables.
 2. Create a `.env` file in the project root. It is ignored by git, so never commit it.
 
    ```
-   GITHUB_TOKEN=<GitHub personal access token>
+   GH_API_TOKEN=<GitHub personal access token>
    SUPABASE_URL=<Supabase project URL>
    SUPABASE_KEY=<Supabase API key>
    ```
@@ -119,7 +119,7 @@ Dashboard queries should handle this by:
 
 ## Roadmap
 
-- [ ] Schedule a daily run with GitHub Actions cron (repo secrets: `GITHUB_TOKEN`, `SUPABASE_URL`, `SUPABASE_KEY`).
+- [ ] Schedule a daily run with GitHub Actions cron (repo secrets: `GH_API_TOKEN`, `SUPABASE_URL`, `SUPABASE_KEY`).
 - [ ] Build the Looker Studio dashboard.
 - [ ] Optional: a run-log table that records attempted, succeeded, and failed repos for each run.
 
