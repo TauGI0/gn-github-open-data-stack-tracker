@@ -6,6 +6,7 @@ import datetime as dt
 
 label = "pipeline"
 
+
 def main():
     """
     Run the full pipeline: extract, load dim rows, then load fact rows.
@@ -39,6 +40,7 @@ def main():
         logger.exception("Pipeline failed.")
         # Re-throws so a scheduler sees the run as failed
         raise
+
 
 if __name__ == "__main__":
     main()

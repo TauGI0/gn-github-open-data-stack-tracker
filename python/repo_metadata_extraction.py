@@ -114,11 +114,10 @@ def extract_repo_metadata(timestamp, logger):
             })
 
         else:
-            # A failed repo extraction gets a warning, and the run continues.
+            # Non-200 response, such as a 404. Record the ID and continue with the next repo.
             failed_ids.append(key)
             logger.warning(f"Extraction failed for tool ID: {key}, Status Code: {response.status_code}")
 
     logger.info("Extraction done.")
 
     return repo_metadata, failed_ids
-
