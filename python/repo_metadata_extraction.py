@@ -67,7 +67,7 @@ def extract_repo_metadata(timestamp, logger):
     Returns:
         A tuple of (repo_metadata, failed_ids).
         repo_metadata: list of dicts, one per repo that returned a 200 response.
-        failed_ids: list of IDs, for repos that returned a non-200 response.
+        failed_ids: list of IDs, for repos that returned a non-200 response, or no response after all retries.
     """
     extracted_at = timestamp.isoformat()
     logger.info("Initiating metadata extraction.")
@@ -77,13 +77,11 @@ def extract_repo_metadata(timestamp, logger):
     for key in tool_category_mapping:
         # Use repo ID to avoid breaking due to rename
         repo_api_url = f"https://api.github.com/repositories/{key}"
-        try:
-            response = requests.get(repo_api_url, headers=headers, timeout=REQUEST_TIMEOUT_SECONDS)
-        except requests.exceptions.RequestException as e:
-            # Catch failed extraction due to network issues.
+
+        response = fetch_with_retry(key, repo_api_url, logger)
+
+        if response is None:
             failed_ids.append(key)
-            logger.warning(f"Extraction failed for tool ID: {key}, Error: {e}")
-            # No response exists, so skip the status check below.
             continue
 
         if response.status_code == 200:
