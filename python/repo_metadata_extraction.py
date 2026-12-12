@@ -9,7 +9,7 @@ dotenv.load_dotenv()
 GH_API_TOKEN = os.getenv("GH_API_TOKEN")
 
 headers = {
-    "Authorization": f"Bearer {GITHUB_TOKEN}",
+    "Authorization": f"Bearer {GH_API_TOKEN}",
     "Accept": "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28"
 }
