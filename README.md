@@ -11,7 +11,7 @@ An automated ETL pipeline that tracks GitHub activity for 13 open-source data en
 | Extract from the GitHub API, with retries | Done |
 | Load into Supabase (PostgreSQL) | Done |
 | Failure handling and exit codes | Done |
-| Scheduled daily run | Planned (GitHub Actions cron) |
+| Scheduled daily run | Done (GitHub Actions cron) |
 | Dashboard | Planned (Google Looker Studio) |
 
 ## Tracked Tools
@@ -43,10 +43,12 @@ python/
   dim_repo_info_insertion.py   Upsert into the dimension table.
   fct_repo_metric_insertion.py Insert into the fact table.
   database_initialization.py   Creates the Supabase client from environment variables.
-  logging_setup.py             Creates one log file per run in logs/.
+  logging_setup.py             Logs each run to the terminal and to a file in logs/.
   tool_category_assignment.py  Repo ID to category mapping.
 sql/
   ddl_schema.sql               Table and enum definitions.
+.github/workflows/
+  daily-pipeline.yml           Runs the pipeline on a daily schedule or by hand.
 ```
 
 ## Data Model
@@ -84,7 +86,16 @@ python python/pipeline.py
 echo $?
 ```
 
-Each run writes a log file to `logs/` (ignored by git). The exit code is `0` when every repo was extracted and `1` otherwise. A scheduler uses this code to mark a run as failed.
+Each run prints its logs to the terminal and writes them to a file in `logs/` (ignored by git). The exit code is `0` when every repo was extracted and `1` otherwise. A scheduler uses this code to mark a run as failed.
+
+## Schedule
+
+GitHub Actions runs the pipeline once a day, set for 05:47 UTC. GitHub does not guarantee the start time, so a run may start hours late or be skipped.
+
+- To run it by hand, open the **Actions** tab, select **Daily Pipeline**, and click **Run workflow**.
+- To see the logs, open a run, click **run-pipeline**, and expand the **Run pipeline** step.
+- The workflow needs three repository secrets: `GH_API_TOKEN`, `SUPABASE_URL`, and `SUPABASE_KEY`.
+- GitHub disables scheduled workflows in public repositories after 60 days without repository activity.
 
 ## Failure Handling
 
@@ -119,7 +130,7 @@ Dashboard queries should handle this by:
 
 ## Roadmap
 
-- [ ] Schedule a daily run with GitHub Actions cron (repo secrets: `GH_API_TOKEN`, `SUPABASE_URL`, `SUPABASE_KEY`).
+- [x] Schedule a daily run with GitHub Actions cron (repo secrets: `GH_API_TOKEN`, `SUPABASE_URL`, `SUPABASE_KEY`).
 - [ ] Build the Looker Studio dashboard.
 - [ ] Optional: a run-log table that records attempted, succeeded, and failed repos for each run.
 
